@@ -13,3 +13,12 @@
   color: #000;
   border-bottom: 1px solid #000;
 }
+
+/* Dark theme to match the main site */
+body { background: radial-gradient(60% 60% at 50% 0%, rgba(240,184,110,.16), transparent 70%), #0a0a0b !important; color: #f5f2ec; font-family: "Inter", system-ui, Arial, sans-serif !important; }
+.thank-you-box { background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 40px 80px -40px rgba(0,0,0,.8) !important; border-radius: 24px !important; }
+.thank-you-box h1 { color: #f0b86e !important; }
+.thank-you-box p { color: #d9d4cc !important; }
+.trust { color: #a8a39b !important; }
+.home-btn { color: #f0b86e; }
+.home-btn:hover { color: #ffd9a1; border-bottom-color: #ffd9a1; }
