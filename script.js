@@ -567,6 +567,6 @@ document.getElementById("contactForm").addEventListener("submit", function (e) {
     .catch(() => {
       button.disabled = false;
       button.textContent = label;
-      msg.textContent = "Sorry, your request didn’t go through. Please call or text us at (469) 920-1197.";
+      msg.textContent = "Sorry, your request didn’t go through. Please call or text us at (469) 920-1197 or (214) 869-5877.";
     });
 });
