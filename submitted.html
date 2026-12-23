@@ -3,95 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="submission.css?v=2026-12-14">
-  <title>Message Received | Speed Mobile Auto Glass</title>
+  <title>Request Received | Speed Mobile Auto Glass</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <meta name="robots" content="noindex">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f9f9f9;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-    }
-
-    .thank-you-box {
-      background: #fff;
-      padding: 40px 30px;
-      max-width: 420px;
-      width: 90%;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-      text-align: center;
-    }
-
-    h1 {
-      color: #28a745;
-      margin-bottom: 10px;
-    }
-
-    p {
-      color: #444;
-      margin-bottom: 15px;
-      font-size: 16px;
-    }
-
-    .next-step {
-      font-weight: bold;
-      margin: 20px 0;
-    }
-
-    .cta-buttons {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      margin-top: 20px;
-    }
-
-    .cta-buttons a {
-      padding: 12px 18px;
-      border-radius: 999px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      color: #fff;
-    }
-
-    .call {
-      background: #111;
-    }
-
-    .text {
-      background: #28a745;
-    }
-
-    .trust {
-      margin-top: 25px;
-      font-size: 14px;
-      color: #777;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="submission.css?v=2026-12-23">
 </head>
-
 <body>
-  <div class="thank-you-box">
-    <h1>✅ Request Received</h1>
-
-    <p>Thank you for reaching out. Your request has been successfully sent.</p>
-
-    <p class="next-step">
-      📞 We’ll contact you within <strong>24 hours</strong>.
-
-    </p>
-    <a href="index.html" class="home-btn">← Go Back Home</a>
-
-    <div class="trust">
-      ⭐ Speed Mobile Auto Glass • Trusted by 5,000+ customers • Lifetime workmanship warranty
+  <main class="thanks">
+    <h1 data-es="Recibimos su solicitud">Request received</h1>
+    <p data-es="Gracias. Le vamos a llamar o mandar un texto con su cotización. Estamos abiertos los 7 días, de 8 AM a 6 PM.">Thank you. We’ll call or text you with your quote. We’re open 7 days a week, 8 AM to 6 PM.</p>
+    <p data-es="¿Lo necesita antes? Mándenos una foto del daño por texto.">Need it sooner? Text us a photo of the damage.</p>
+    <div class="actions">
+      <a class="gold" href="sms:+14699201197" data-es="Mandar texto">Text (469) 920-1197</a>
+      <a href="tel:+14699201197" data-es="Llamar">Call</a>
     </div>
-  </div>
+    <a class="home" href="index.html" data-es="Volver a la página principal">Back to the home page</a>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).get('lang') === 'es') {
+      document.documentElement.lang = 'es';
+      document.querySelectorAll('[data-es]').forEach(function (el) { el.textContent = el.dataset.es; });
+    }
+  </script>
 </body>
 </html>
-

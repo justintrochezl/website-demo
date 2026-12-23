@@ -50,16 +50,34 @@
     }
     </script>
 
-    <script>document.documentElement.classList.add('js');</script>
+    <script>
+      (function (d) {
+        d.classList.add('js');
+        var seen = false;
+        try { seen = sessionStorage.getItem('glass') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname); } catch (e) {}
+        // the glass entrance shows once per visit, never to people who asked for less motion, links into a section, or search engines
+        if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) {
+          d.classList.add('gated');
+          setTimeout(function () { var g = document.getElementById('gate'); if (g && !g.classList.contains('ready')) d.classList.remove('gated'); }, 6000);   // never trap anyone
+        }
+      })(document.documentElement);
+    </script>
+    <link rel="preload" href="models/sedan.bin" as="fetch" crossorigin>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-template.css?v=2026-12-14" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-template.css?v=2026-12-23f" />
 </head>
 
 <body>
+<div class="gate" id="gate">
+  <button type="button" aria-label="Break the glass and enter the website"></button>
+  <p class="gate-name" aria-hidden="true">SPEED<span>MOBILE AUTO GLASS</span></p>
+  <canvas aria-hidden="true"></canvas>
+  <a class="gate-call" href="tel:+14699201197">Call (469) 920-1197</a>
+</div>
 
 <!-- ============ NAV ============ -->
 <header class="navbar" id="navbar">
@@ -72,12 +90,13 @@
     </a>
 
     <nav aria-label="Main">
-      <ul class="nav-links">
-        <li><a href="#our-services">Services</a></li>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#pick">Pick Your Glass</a></li>
         <li><a href="#our-work">Our Work</a></li>
-        <li><a href="#why-choose-us">Why Us</a></li>
+        <li><a href="#our-services">Services</a></li>
         <li><a href="#areas">Areas</a></li>
         <li><a href="#faq">FAQ</a></li>
+        <li><a href="#espanol" lang="es">Español</a></li>
         <li class="nav-cta-mobile"><a href="#get-in-touch">Free Quote</a></li>
       </ul>
     </nav>
@@ -88,7 +107,7 @@
         <span>(469) 920-1197</span>
       </a>
       <a class="btn btn-gold nav-quote" href="#get-in-touch">Free Quote</a>
-      <button class="hamburger" aria-label="Open menu" aria-expanded="false">
+      <button class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -97,182 +116,50 @@
 
 <main>
 
-<!-- ============ CINEMATIC SCROLL FILM ============ -->
-<section class="film" id="home" aria-label="Speed Mobile Auto Glass">
-  <div class="stage">
-
-    <!-- 0 · Intro: above the clouds -->
-    <div class="scene scene-intro" data-scene="0">
-      <div class="scene-media">
-        <img src="https://images.unsplash.com/photo-1761058870804-796955ef74bc?w=1600&q=72&auto=format"
-             srcset="https://images.unsplash.com/photo-1761058870804-796955ef74bc?w=900&q=70&auto=format 900w,
-                     https://images.unsplash.com/photo-1761058870804-796955ef74bc?w=1600&q=72&auto=format 1600w,
-                     https://images.unsplash.com/photo-1761058870804-796955ef74bc?w=2400&q=72&auto=format 2400w"
-             sizes="100vw" alt="Sunrise over a sea of clouds" fetchpriority="high">
-      </div>
-      <div class="cloud-rush" aria-hidden="true">
-        <img src="https://images.unsplash.com/photo-1761058870804-796955ef74bc?w=1600&q=60&auto=format" alt="">
-      </div>
-      <div class="caption caption-intro">
-        <p class="kicker">Mobile Auto Glass · DFW &amp; Beyond</p>
-        <h1 class="mega"><span>SPEED MOBILE</span> <span>AUTO GLASS</span></h1>
-        <p class="intro-sub">Windshields from $120, replaced at your home or work. Open 7 days a week, 8 AM to 6 PM. Hablamos español.</p>
-        <div class="intro-actions">
-          <a href="#get-in-touch" class="btn btn-gold">Get a Free Quote</a>
-          <a href="tel:+14699201197" class="btn btn-glass">Call (469) 920-1197</a>
-        </div>
-      </div>
-      <div class="scroll-cue" aria-hidden="true"><span></span>Scroll</div>
+<section class="show" id="home" aria-label="Speed Mobile Auto Glass">
+  <div class="container show-copy">
+    <h1 class="mega"><span>SPEED MOBILE</span> <span>AUTO GLASS</span></h1>
+    <p class="intro-sub">Windshields from $120, replaced at your home or work. Open 7 days a week, 8 AM to 6 PM. <a href="#espanol" lang="es">Hablamos español.</a></p>
+    <div class="intro-actions">
+      <a href="#get-in-touch" class="btn btn-gold">Get a Free Quote</a>
+      <a href="tel:+14699201197" class="btn btn-glass">Call (469) 920-1197</a>
     </div>
-
-    <!-- 1 · Mobile service over Dallas -->
-    <div class="scene" data-scene="1">
-      <div class="scene-media">
-        <img src="https://images.unsplash.com/photo-1775717677666-cb0e14a904fe?w=1600&q=72&auto=format"
-             srcset="https://images.unsplash.com/photo-1775717677666-cb0e14a904fe?w=900&q=70&auto=format 900w,
-                     https://images.unsplash.com/photo-1775717677666-cb0e14a904fe?w=1600&q=72&auto=format 1600w,
-                     https://images.unsplash.com/photo-1775717677666-cb0e14a904fe?w=2400&q=72&auto=format 2400w"
-             sizes="100vw" alt="Dallas skyline at sunset" loading="lazy">
-      </div>
-      <div class="caption">
-        <p class="chapter-no">01 — Mobile Service</p>
-        <h2 class="chapter-title">We come to you</h2>
-        <p class="chapter-text">Home, work or wherever you are, anywhere across DFW, from Royse City to Waxahachie. Same-day mobile service.</p>
-      </div>
-    </div>
-
-    <!-- 2 · Windshield replacement -->
-    <div class="scene" data-scene="2">
-      <div class="scene-media">
-        <img src="https://images.unsplash.com/photo-1716828860225-45cad11f22de?w=1600&q=72&auto=format"
-             srcset="https://images.unsplash.com/photo-1716828860225-45cad11f22de?w=900&q=70&auto=format 900w,
-                     https://images.unsplash.com/photo-1716828860225-45cad11f22de?w=1600&q=72&auto=format 1600w,
-                     https://images.unsplash.com/photo-1716828860225-45cad11f22de?w=2400&q=72&auto=format 2400w"
-             sizes="100vw" alt="View through a clear windshield on the highway" loading="lazy">
-      </div>
-      <div class="caption">
-        <p class="chapter-no">02 — Windshield Replacement</p>
-        <h2 class="chapter-title">See the road clearly</h2>
-        <p class="chapter-text">Quick, professional windshield replacement for all car models. Most replacements take 30–60 minutes.</p>
-      </div>
-    </div>
-
-    <!-- 3 · Leak repair -->
-    <div class="scene" data-scene="3">
-      <div class="scene-media">
-        <img src="https://images.unsplash.com/photo-1628025164553-94443e50f9b1?w=1600&q=72&auto=format"
-             srcset="https://images.unsplash.com/photo-1628025164553-94443e50f9b1?w=900&q=70&auto=format 900w,
-                     https://images.unsplash.com/photo-1628025164553-94443e50f9b1?w=1600&q=72&auto=format 1600w,
-                     https://images.unsplash.com/photo-1628025164553-94443e50f9b1?w=2400&q=72&auto=format 2400w"
-             sizes="100vw" alt="Rain drops on a car window" loading="lazy">
-      </div>
-      <div class="caption">
-        <p class="chapter-no">03 — Leak Repairs</p>
-        <h2 class="chapter-title">Stay dry. Drive safe.</h2>
-        <p class="chapter-text">We seal leaks in windshields and windows to keep your car dry and safe, whatever Texas weather brings.</p>
-      </div>
-    </div>
-
-    <!-- 4 · Side & rear glass -->
-    <div class="scene" data-scene="4">
-      <div class="scene-media">
-        <img src="https://images.unsplash.com/photo-1788085977343-5389af966c18?w=1600&q=72&auto=format"
-             srcset="https://images.unsplash.com/photo-1788085977343-5389af966c18?w=900&q=70&auto=format 900w,
-                     https://images.unsplash.com/photo-1788085977343-5389af966c18?w=1600&q=72&auto=format 1600w,
-                     https://images.unsplash.com/photo-1788085977343-5389af966c18?w=2400&q=72&auto=format 2400w"
-             sizes="100vw" alt="Car side window" loading="lazy">
-      </div>
-      <div class="caption">
-        <p class="chapter-no">04 — Side &amp; Rear Glass</p>
-        <h2 class="chapter-title">Every window, made whole</h2>
-        <p class="chapter-text">Driver and passenger windows, back glass, quarter glass and sunroofs, replaced with precision.</p>
-      </div>
-    </div>
-
-    <!-- 5 · Call to action -->
-    <div class="scene" data-scene="5">
-      <div class="scene-media">
-        <img src="https://images.unsplash.com/photo-1765958472499-bfa6029ba326?w=1600&q=72&auto=format"
-             srcset="https://images.unsplash.com/photo-1765958472499-bfa6029ba326?w=900&q=70&auto=format 900w,
-                     https://images.unsplash.com/photo-1765958472499-bfa6029ba326?w=1600&q=72&auto=format 1600w,
-                     https://images.unsplash.com/photo-1765958472499-bfa6029ba326?w=2400&q=72&auto=format 2400w"
-             sizes="100vw" alt="Driving into the sunset" loading="lazy">
-      </div>
-      <div class="caption caption-final">
-        <p class="chapter-no">05 — Free Quote</p>
-        <h2 class="chapter-title">Back on the road. Fast.</h2>
-        <div class="stats-row">
-          <div class="stat"><strong>5,000+</strong><span>Customers</span></div>
-          <div class="stat"><strong>5.0</strong><span>Google rating</span></div>
-          <div class="stat"><strong>Lifetime</strong><span>Warranty</span></div>
-        </div>
-        <div class="intro-actions">
-          <a href="#get-in-touch" class="btn btn-gold">Get a Free Quote</a>
-          <a href="sms:+14699201197" class="btn btn-glass">Text Us</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="stage-vignette" aria-hidden="true"></div>
-    <div class="film-progress" aria-hidden="true"><span></span></div>
+    <ul class="proof">
+      <li><strong>5,000+</strong> customers</li>
+      <li><strong>5.0</strong> Google rating</li>
+      <li><strong>Lifetime</strong> warranty</li>
+    </ul>
   </div>
-
-  <nav class="chapters" aria-label="Chapters">
-    <button data-go="0"><span>Intro</span></button>
-    <button data-go="1"><span>Mobile Service</span></button>
-    <button data-go="2"><span>Windshields</span></button>
-    <button data-go="3"><span>Leak Repairs</span></button>
-    <button data-go="4"><span>Side &amp; Rear</span></button>
-    <button data-go="5"><span>Free Quote</span></button>
-  </nav>
-</section>
-
-<!-- ============ SERVICES ============ -->
-<section id="our-services" class="section services">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">Our Services</p>
-      <h2 class="section-title">Auto glass, handled.</h2>
+  <div class="car-stage" aria-hidden="true">
+    <canvas data-model="models/sedan.bin"></canvas>
+    <span class="car-hint">Drag to turn the car</span>
+  </div>
+  <div class="container pick-panel" id="pick">
+    <div class="pick-ask">
+      <h2>Which glass is broken?</h2>
+      <p><span class="on-car">Tap it on the car, or pick it here.</span></p>
     </div>
-
-    <div class="services-grid">
-      <article class="service-card reveal">
-        <div class="service-img" style="--img:url('https://images.unsplash.com/photo-1716828860225-45cad11f22de?w=800&q=70&auto=format')"></div>
-        <div class="service-body">
-          <h3>Windshield Replacement</h3>
-          <p>Quick and professional replacement for all car models.</p>
-        </div>
-      </article>
-      <article class="service-card reveal">
-        <div class="service-img" style="--img:url('https://images.unsplash.com/photo-1628025164553-94443e50f9b1?w=800&q=70&auto=format')"></div>
-        <div class="service-body">
-          <h3>Leak Repairs</h3>
-          <p>Seal leaks in windshields or windows to keep your car dry and safe.</p>
-        </div>
-      </article>
-      <article class="service-card reveal">
-        <div class="service-img" style="--img:url('https://images.unsplash.com/photo-1775717677666-cb0e14a904fe?w=800&q=70&auto=format')"></div>
-        <div class="service-body">
-          <h3>Mobile Service</h3>
-          <p>We come to you anywhere in DFW and beyond, including Royse City and Waxahachie, for windshield or window replacement and repairs.</p>
-        </div>
-      </article>
-      <article class="service-card reveal">
-        <div class="service-img" style="--img:url('https://images.unsplash.com/photo-1788085977343-5389af966c18?w=800&q=70&auto=format')"></div>
-        <div class="service-body">
-          <h3>Side &amp; Rear Window Replacement</h3>
-          <p>Replace damaged side or rear windows with precision.</p>
-        </div>
-      </article>
+    <div class="pick-list" role="group" aria-label="Pick the broken glass">
+      <button type="button" aria-pressed="false" data-glass="Windshield">Windshield</button>
+      <button type="button" aria-pressed="false" data-glass="Driver Side Window">Driver side</button>
+      <button type="button" aria-pressed="false" data-glass="Passenger Side Window">Passenger side</button>
+      <button type="button" aria-pressed="false" data-glass="Rear Window">Back glass</button>
+      <button type="button" aria-pressed="false" data-glass="Quarter Glass">Quarter glass</button>
+      <button type="button" aria-pressed="false" data-glass="Sunroof / Moonroof">Sunroof</button>
+    </div>
+    <div class="pick-result">
+      <p id="pickText" aria-live="polite">Not sure? Send a photo and we’ll tell you.</p>
+      <div class="pick-actions">
+        <a href="#get-in-touch" class="btn btn-gold" id="pickQuote">Get my price</a>
+        <a href="sms:+14699201197?body=Hi%2C%20here%20is%20a%20photo%20of%20my%20glass.%20Year%2C%20make%20and%20model%3A%20" class="btn btn-glass" id="pickSms">Text a photo</a>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ OUR WORK ============ -->
 <section id="our-work" class="section work">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">Our Work</p>
       <h2 class="section-title">Before &amp; after.</h2>
       <p class="section-lead">Real jobs from our team across DFW and beyond. Slide the bar to the right on each photo to see the finished job.</p>
     </div>
@@ -342,63 +229,10 @@
   </div>
 </section>
 
-<!-- ============ WHY CHOOSE US ============ -->
-<section id="why-choose-us" class="section why">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">Why Choose Us</p>
-      <h2 class="section-title">Fast. Careful. Guaranteed.</h2>
-    </div>
-    <div class="why-grid">
-      <div class="why-card reveal">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5zM6 18.5A1.5 1.5 0 1 1 7.5 17 1.5 1.5 0 0 1 6 18.5zm13.5-9 1.96 2.5H17V9.5zM18 18.5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5z"/></svg>
-        <h3>Same-Day Mobile Service</h3>
-        <p>We come to your home or workplace, often the same day you call.</p>
-      </div>
-      <div class="why-card reveal">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01z"/></svg>
-        <h3>10+ Years Experience</h3>
-        <p>A decade of experience delivering top-quality service.</p>
-      </div>
-      <div class="why-card reveal">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm-1.5 15.5-4-4 1.41-1.41 2.59 2.58 5.59-5.58L17.5 9.5z"/></svg>
-        <h3>Lifetime Warranty</h3>
-        <p>Our work is backed by a lifetime guarantee for your peace of mind.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ AREAS ============ -->
-<section id="areas" class="section areas" style="--img:url('https://images.unsplash.com/photo-1625950019503-cae6a7825762?w=2000&q=70&auto=format')">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">Areas We Serve</p>
-      <h2 class="section-title">All of DFW and beyond.</h2>
-      <p class="section-lead">Mobile windshield replacement and auto glass repair at your home, workplace or wherever you are. We travel across North Texas, from Royse City to Waxahachie. Not sure if we cover your area? Just ask.</p>
-    </div>
-    <ul class="city-list reveal">
-      <li>Dallas</li><li>Fort Worth</li><li>Arlington</li><li>Irving</li><li>Plano</li><li>Garland</li><li>Mesquite</li><li>Grand Prairie</li><li>Carrollton</li><li>Lewisville</li><li>Frisco</li><li>Richardson</li><li>DeSoto</li><li>Royse City</li><li>Waxahachie</li><li>+ surrounding cities</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ TESTIMONIALS ============ -->
-<section id="espanol" class="section" lang="es">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">Hablamos español</p>
-      <h2 class="section-title">Vamos a donde usted está.</h2>
-      <p class="section-lead">Cambiamos parabrisas, vidrios traseros y vidrios de puerta en su casa o trabajo, en todo Dallas–Fort Worth. Parabrisas desde $120. Abierto los 7 días, de 8 AM a 6 PM.</p>
-      <div class="intro-actions" style="margin-top:24px"><a href="tel:+14699201197" class="btn btn-gold">Llamar (469) 920-1197</a> <a href="sms:+14699201197" class="btn btn-glass">Mandar texto</a></div>
-    </div>
-  </div>
-</section>
 
 <section id="testimonials" class="section testimonials">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">What Our Customers Say</p>
       <h2 class="section-title">Trusted across DFW.</h2>
     </div>
     <div class="testimonial-cards">
@@ -418,14 +252,88 @@
   </div>
 </section>
 
-<!-- ============ QUOTE FORM ============ -->
+
+<section id="espanol" class="section espanol" lang="es">
+  <div class="container espanol-grid">
+    <div class="reveal">
+      <h2 class="section-title">Hablamos español. Vamos a donde usted está.</h2>
+      <p class="section-lead">Cambiamos parabrisas, vidrios traseros y vidrios de puerta en su casa o trabajo, en todo Dallas–Fort Worth. Parabrisas desde $120. Abierto los 7 días, de 8 AM a 6 PM.</p>
+    </div>
+    <div class="espanol-actions reveal">
+      <a href="tel:+14699201197" class="btn btn-gold">Llamar (469) 920-1197</a>
+      <a href="sms:+14699201197" class="btn btn-glass">Mandar texto</a>
+      <a href="#get-in-touch" class="btn btn-glass" data-form-lang="es">Pedir cotización en español</a>
+    </div>
+  </div>
+</section>
+
+<section id="our-services" class="section services">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2 class="section-title">Auto glass, handled.</h2>
+    </div>
+    <div class="services-grid">
+      <article class="service-photo reveal">
+        <div class="wipe"><img src="images/work/camaro-after.jpg" width="1100" height="880" alt="Blue Chevy Camaro with a new windshield installed" loading="lazy"></div>
+        <h3>Windshield Replacement</h3>
+        <p>Quick and professional replacement for all car models. Most take 30–60 minutes.</p>
+      </article>
+      <article class="service-photo reveal">
+        <div class="wipe"><img src="images/work/driveway.jpg" width="1100" height="880" alt="Chevy Traverse with a new windshield in a home driveway" loading="lazy"></div>
+        <h3>Mobile Service</h3>
+        <p>We come to you anywhere in DFW and beyond, including Royse City and Waxahachie.</p>
+      </article>
+      <article class="service-line reveal">
+        <h3>Side &amp; Rear Windows</h3>
+        <p>Driver and passenger windows, back glass, quarter glass and sunroofs.</p>
+      </article>
+      <article class="service-line reveal">
+        <h3>Leak Repairs</h3>
+        <p>We seal leaks in windshields and windows to keep your car dry and safe.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="why-choose-us" class="section why">
+  <div class="container">
+    <h2 class="sr-only">Why choose us</h2>
+    <div class="promise">
+      <p class="promise-word" data-word="Fast.">Fast.</p>
+      <div><h3>Same-day mobile service</h3><p>We come to your home or workplace, often the same day you call.</p></div>
+    </div>
+    <div class="promise">
+      <p class="promise-word" data-word="Careful.">Careful.</p>
+      <div><h3>10+ years experience</h3><p>A decade of experience delivering top-quality service.</p></div>
+    </div>
+    <div class="promise">
+      <p class="promise-word" data-word="Guaranteed.">Guaranteed.</p>
+      <div><h3>Lifetime warranty</h3><p>Our work is backed by a lifetime guarantee for your peace of mind.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="areas" class="section areas" style="--img:url('https://images.unsplash.com/photo-1625950019503-cae6a7825762?w=2000&q=70&auto=format')">
+  <canvas class="rain" data-src="https://images.unsplash.com/photo-1625950019503-cae6a7825762?w=1600&q=70&auto=format" aria-hidden="true"></canvas>
+  <div class="container">
+    <div class="section-head reveal">
+      <h2 class="section-title">All of DFW and beyond.</h2>
+      <p class="section-lead">Mobile windshield replacement and auto glass repair at your home, workplace or wherever you are. We travel across North Texas, from Royse City to Waxahachie. Not sure if we cover your area? Just ask.</p>
+    </div>
+    <ul class="city-list reveal">
+      <li>Dallas</li><li>Fort Worth</li><li>Arlington</li><li>Irving</li><li>Plano</li><li>Garland</li><li>Mesquite</li><li>Grand Prairie</li><li>Carrollton</li><li>Lewisville</li><li>Frisco</li><li>Richardson</li><li>DeSoto</li><li>Royse City</li><li>Waxahachie</li><li>+ surrounding cities</li>
+    </ul>
+  </div>
+</section>
+
+
 <section id="get-in-touch" class="section quote">
   <div class="container quote-grid">
     <div class="quote-intro reveal">
-      <p class="eyebrow">Get in Touch</p>
-      <h2 class="section-title">Get your free quote.</h2>
-      <p class="section-lead">Have questions or need a quote? Tell us about your vehicle and we’ll contact you within 24 hours.</p>
-
+      <h2 class="section-title" data-es="Pida su cotización gratis.">Get your free quote.</h2>
+      <p class="section-lead" data-es="Lo más rápido es mandar una foto del daño por texto, con el año, la marca y el modelo. O llene la forma y le llamamos o le mandamos un texto con el precio.">Fastest way: text us a photo of the damage with the year, make and model. Or fill out the form and we’ll call or text you back with a price.</p>
+      <a href="sms:+14699201197?body=Hi%2C%20here%20is%20a%20photo%20of%20my%20glass.%20Year%2C%20make%20and%20model%3A%20" class="btn btn-gold photo-btn" data-es="Mandar una foto por texto">Text us a photo</a>
       <div class="contact-info">
         <a href="tel:+14699201197" class="contact-line">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
@@ -442,44 +350,48 @@
       </div>
     </div>
 
-    <form id="contactForm" class="contact-form reveal">
+    <form id="contactForm" class="contact-form reveal" novalidate>
+      <button type="button" class="form-lang" id="formLang" lang="es">Ver en español</button>
       <div class="field-row">
-        <label class="field"><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
-        <label class="field"><span>Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
+        <label class="field"><span data-es="Su nombre">Your name</span><input name="name" type="text" autocomplete="name" required><em class="field-error" id="err-name"></em></label>
+        <label class="field"><span data-es="Teléfono">Phone</span><input name="phone" type="tel" autocomplete="tel" required><em class="field-error" id="err-phone"></em></label>
       </div>
-      <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
       <div class="field-row three">
-        <label class="field"><span>Year</span><input type="text" name="year" inputmode="numeric" required></label>
-        <label class="field"><span>Make</span><input type="text" name="make" required></label>
-        <label class="field"><span>Model</span><input type="text" name="model" required></label>
+        <label class="field"><span data-es="Año">Year</span><input name="year" type="text" inputmode="numeric" maxlength="4" required><em class="field-error" id="err-year"></em></label>
+        <label class="field"><span data-es="Marca">Make</span><input name="make" type="text" required><em class="field-error" id="err-make"></em></label>
+        <label class="field"><span data-es="Modelo">Model</span><input name="model" type="text" required><em class="field-error" id="err-model"></em></label>
       </div>
-      <div class="field-row">
-        <label class="field"><span>City</span><input type="text" name="city" autocomplete="address-level2" required></label>
-        <label class="field"><span>VIN (optional)</span><input maxlength="17" pattern="[A-HJ-NPR-Z0-9]{17}" type="text" id="vin" name="vin" autocapitalize="characters"></label>
-      </div>
+      <label class="field"><span data-es="Ciudad">City</span><input name="city" type="text" autocomplete="address-level2" required><em class="field-error" id="err-city"></em></label>
 
-      <fieldset class="glass-selection">
-        <legend>Which glass do you need?</legend>
-        <label><input type="checkbox" name="glass" value="Windshield"><span>Windshield</span></label>
-        <label><input type="checkbox" name="glass" value="Driver Side Window"><span>Driver Side Window</span></label>
-        <label><input type="checkbox" name="glass" value="Passenger Side Window"><span>Passenger Side Window</span></label>
-        <label><input type="checkbox" name="glass" value="Rear Window"><span>Back Glass</span></label>
-        <label><input type="checkbox" name="glass" value="Quarter Glass"><span>Quarter Glass</span></label>
-        <label><input type="checkbox" name="glass" value="Sunroof / Moonroof"><span>Sunroof / Moonroof</span></label>
+      <fieldset class="glass-selection" aria-describedby="err-glass">
+        <legend data-es="¿Qué vidrio necesita?">Which glass do you need?</legend>
+        <label><input type="checkbox" name="glass" value="Windshield"><span data-es="Parabrisas">Windshield</span></label>
+        <label><input type="checkbox" name="glass" value="Driver Side Window"><span data-es="Lado del conductor">Driver side</span></label>
+        <label><input type="checkbox" name="glass" value="Passenger Side Window"><span data-es="Lado del pasajero">Passenger side</span></label>
+        <label><input type="checkbox" name="glass" value="Rear Window"><span data-es="Vidrio trasero">Back glass</span></label>
+        <label><input type="checkbox" name="glass" value="Quarter Glass"><span data-es="Vidrio lateral pequeño">Quarter glass</span></label>
+        <label><input type="checkbox" name="glass" value="Sunroof / Moonroof"><span data-es="Quemacocos">Sunroof</span></label>
+        <label><input type="checkbox" name="glass" value="Not sure"><span data-es="No estoy seguro">Not sure</span></label>
+        <em class="field-error" id="err-glass"></em>
       </fieldset>
 
-      <label class="field"><span>Notes (optional)</span><textarea name="message" rows="4"></textarea></label>
-      <button type="submit" class="btn btn-gold btn-block">Send My Free Quote Request</button>
-      <div id="formMessage" role="status"></div>
+      <details class="more" id="moreDetails">
+        <summary data-es="Agregar correo, VIN o notas (opcional)">Add email, VIN or notes (optional)</summary>
+        <div class="more-fields">
+          <label class="field"><span data-es="Correo electrónico">Email</span><input name="email" type="email" autocomplete="email"><em class="field-error" id="err-email"></em></label>
+          <label class="field"><span data-es="VIN">VIN</span><input name="vin" type="text" id="vin" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false"><em class="field-error" id="err-vin"></em></label>
+          <label class="field"><span data-es="Notas">Notes</span><textarea name="message" rows="3"></textarea></label>
+        </div>
+      </details>
+      <button type="submit" class="btn btn-gold btn-block" data-es="Pedir mi cotización gratis">Send My Free Quote Request</button>
+      <div id="formMessage" role="alert"></div>
     </form>
   </div>
 </section>
 
-<!-- ============ FAQ ============ -->
 <section id="faq" class="section faq">
   <div class="container narrow">
     <div class="section-head reveal">
-      <p class="eyebrow">Frequently Asked Questions</p>
       <h2 class="section-title">Good to know.</h2>
     </div>
 
@@ -497,7 +409,7 @@
     </details>
     <details class="faq-item reveal">
       <summary>How long does windshield replacement take?</summary>
-      <p>Most windshield replacements take 30–60 minutes. You can safely drive your vehicle shortly after.</p>
+      <p>Most windshield replacements take 30–60 minutes. Before we leave, we’ll tell you when it’s safe to drive.</p>
     </details>
     <details class="faq-item reveal">
       <summary>Do you work with insurance?</summary>
@@ -505,7 +417,7 @@
     </details>
     <details class="faq-item reveal">
       <summary>Do you offer mobile service?</summary>
-      <p>Yes. We provide same-day mobile service at your home or workplace.</p>
+      <p>Yes. We come to your home or workplace, often the same day you call.</p>
     </details>
   </div>
 </section>
@@ -540,11 +452,17 @@
           <li><a href="#get-in-touch">Free Quote</a></li>
         </ul>
       </div>
-      <!-- Follow Us: add back once you have real Facebook / Instagram links. -->
+      <div class="footer-section">
+        <h3>Follow Us</h3>
+        <ul>
+          <li><a href="https://www.facebook.com/autoglass.services.2026">Facebook</a></li>
+          <li><a href="https://www.instagram.com/speedmobileautoglass/">Instagram</a></li>
+        </ul>
+      </div>
     </div>
     <div class="footer-bottom">
       <p>© 2026 Speed Mobile Auto Glass. All rights reserved.</p>
-      <p class="credits">Photography via Unsplash.</p>
+      <p class="credits">Dallas skyline photo via Unsplash.</p>
     </div>
   </div>
 </footer>
@@ -561,6 +479,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
-<script src="script.js?v=2026-12-14b" defer></script>
+<script src="glass.js?v=2026-12-23f" defer></script>
+<script src="script.js?v=2026-12-23f" defer></script>
 </body>
 </html>
