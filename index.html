@@ -53,12 +53,13 @@
     <script>
       (function (d) {
         d.classList.add('js');
-        var seen = false;
-        try { seen = sessionStorage.getItem('glass') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname); } catch (e) {}
-        // the glass entrance shows once per visit, never to people who asked for less motion, links into a section, or search engines
-        if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) {
+        var inside = false;
+        try { inside = performance.getEntriesByType('navigation')[0].type === 'navigate' && new URL(document.referrer).origin === location.origin; } catch (e) {}
+        // the glass entrance shows on every visit (glass.js puts it back up when someone leaves the tab),
+        // but not when coming from another page of this site, to people who asked for less motion, or to search engines
+        if (!inside && !matchMedia('(prefers-reduced-motion: reduce)').matches && !/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) {
           d.classList.add('gated');
-          setTimeout(function () { var g = document.getElementById('gate'); if (g && !g.classList.contains('ready')) d.classList.remove('gated'); }, 6000);   // never trap anyone
+          (function guard() { setTimeout(function () { if (document.hidden) return guard(); var g = document.getElementById('gate'); if (g && !g.classList.contains('ready')) d.classList.remove('gated'); }, 6000); })();   // never trap anyone
         }
       })(document.documentElement);
     </script>
@@ -479,7 +480,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
-<script src="glass.js?v=2026-12-23f" defer></script>
+<script src="glass.js?v=2026-12-23g" defer></script>
 <script src="script.js?v=2026-12-23f" defer></script>
 </body>
 </html>

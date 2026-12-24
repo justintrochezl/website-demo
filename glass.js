@@ -1,6 +1,6 @@
 /* =========================================================
    Speed Mobile Auto Glass: glass effects (WebGL2, no library)
-   1. entrance  a sheet of glass over the page; one tap breaks it
+   1. entrance  a sheet of glass over the page; one tap breaks it, and it is back after every time you leave
    2. car       the 3D sedan; tap a window to break it
    3. rain      a wet, foggy windshield you can wipe
    Everything falls back to the normal page if WebGL is missing.
@@ -98,16 +98,19 @@
      ========================================================= */
   let openUp;
   const opened = new Promise(r => { openUp = r; });
+  let works = true, dropGate = null;                   // works: false once this device turns out not to draw the glass
   async function initGate() {
-    const root = document.documentElement, gate = document.getElementById('gate');
-    const leave = () => { root.classList.remove('gated'); try { sessionStorage.setItem('glass', '1'); } catch (_) {} if (gate) gate.remove(); openUp(); };
+    const root = document.documentElement, gate = document.getElementById('gate'), off = new AbortController(), on = { signal: off.signal };
+    let done = false;
+    const leave = () => { done = true; off.abort(); root.classList.remove('gated'); if (gate) gate.remove(); openUp(); };
     if (!gate || !root.classList.contains('gated')) return leave();
+    dropGate = leave;
     const watch = setInterval(() => { if (!root.classList.contains('gated') && !gate.classList.contains('open')) openUp(); if (!gate.isConnected || gate.classList.contains('open')) clearInterval(watch); }, 1000);
     const canvas = gate.querySelector('canvas');
     let early = null;                                  // a tap before the glass is ready still counts
     gate.querySelector('button').addEventListener('click', e => { early = early || e; });
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
-    if (!gl) return leave();
+    if (!gl) { works = false; return leave(); }
     let pr;
     try {
       pr = program(gl, `
@@ -149,11 +152,12 @@
           float fade = 1. - smoothstep(.70, 1., vB);
           o = vec4(c * (vE.y > .5 ? a : 1.), a) * fade;
         }`);
-    } catch (e) { console.warn('entrance off', e); return leave(); }
+    } catch (e) { console.warn('entrance off', e); works = false; return leave(); }
 
     // the pane itself: dark glass with the name on it, painted once
     const face = document.createElement('canvas'), ctx = face.getContext('2d');
     try { await Promise.race([Promise.all([document.fonts.load('900 60px Archivo', 'SPEED'), document.fonts.load('700 20px Archivo', 'MOBILE')]), rest(1500)]); } catch (_) {}
+    if (done) return;
     let W, H, D, geo, tex = null;
     const paint = () => {
       D = fit(canvas, 2); W = canvas.clientWidth; H = canvas.clientHeight;
@@ -218,7 +222,7 @@
       geo = mesh(gl, data, [[0, 2], [1, 2], [2, 4], [3, 4], [4, 2]]);
     }
     paint();
-    let t0 = 0, done = false, intro = 0;
+    let t0 = 0, intro = 0;
     const frame = now => {
       if (done) return;
       const s = t0 ? (now - t0) / 1000 : 0, crack = t0 ? Math.pow(clamp(s / .34, 0, 1), .6) * Math.hypot(W, H) * .8 : 0;
@@ -233,11 +237,11 @@
       gl.uniform1f(pr.u.uB, b); gl.uniform1f(pr.u.uCrack, crack);
       geo.draw();
       gate.classList.add('ready');
-      if (s > 1.9) { done = true; removeEventListener('resize', resized); leave(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return; }
+      if (s > 1.9) { leave(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return; }
       requestAnimationFrame(frame);
     };
     const resized = () => { if (!t0) paint(); };
-    addEventListener('resize', resized);
+    addEventListener('resize', resized, on);
     const smash = e => {
       if (t0 || done) return;
       const real = e && e.type === 'click' && e.detail > 0;
@@ -247,11 +251,44 @@
     };
     gate.querySelector('button').addEventListener('click', smash);
     if (early) smash(early);
-    ['wheel', 'touchmove'].forEach(n => addEventListener(n, smash, { passive: true, once: true }));
-    addEventListener('keydown', e => { if (!t0 && (e.key === 'Escape' || e.key.startsWith('Arrow') || e.key === 'PageDown')) smash(e); });
+    ['wheel', 'touchmove'].forEach(n => addEventListener(n, smash, { passive: true, once: true, signal: off.signal }));
+    addEventListener('keydown', e => { if (!t0 && (e.key === 'Escape' || e.key.startsWith('Arrow') || e.key === 'PageDown')) smash(e); }, on);
     gate.addEventListener('pointermove', e => { want = (e.clientX * .92 + e.clientY * .39) / H - .13; }, { passive: true });
-    canvas.addEventListener('webglcontextlost', () => { if (!done) { done = true; leave(); } });
+    canvas.addEventListener('webglcontextlost', () => { if (!done) leave(); });
     requestAnimationFrame(frame);
+  }
+
+  // leaving the tab or the app puts the glass back up, so it is already there on the way back in
+  function keepLocked() {
+    const root = document.documentElement, first = document.getElementById('gate');
+    if (!first || REDUCED) return;
+    const fresh = first.cloneNode(true);
+    let waiting = false, back = null;
+    const lock = () => {
+      const up = document.getElementById('gate');
+      if (!works || waiting || (up && root.classList.contains('gated') && !up.classList.contains('hit'))) return;
+      if (up) { if (dropGate) dropGate(); up.remove(); } // left while the glass was still falling
+      const gate = fresh.cloneNode(true), was = document.activeElement;
+      back = was && was !== document.body ? was : null;
+      document.body.prepend(gate); root.classList.add('gated');
+      gate.querySelector('button').focus({ preventScroll: true });
+      waiting = true;
+    };
+    const show = () => {
+      lock();
+      if (!waiting) return;
+      waiting = false;
+      const gate = document.getElementById('gate'), field = back;
+      new MutationObserver((_, o) => {
+        if (root.classList.contains('gated')) return;
+        o.disconnect();
+        if (field && field.isConnected) field.focus({ preventScroll: true });   // back to the box they were typing in
+      }).observe(root, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(() => { if (gate.isConnected && !gate.classList.contains('ready')) dropGate(); }, 6000);   // never trap anyone
+      initGate();
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) lock(); else show(); });
+    addEventListener('pageshow', e => { if (e.persisted) show(); });
   }
 
   /* =========================================================
@@ -696,6 +733,7 @@
       await opened; await rest(1800); await idle();
       if (rain && rain.querySelector('canvas')) initRain(rain);
     };
+    keepLocked();
     initGate();
     const home = document.querySelector('#home');
     if (home && home.querySelector('canvas')) initCar(home);
