@@ -234,7 +234,7 @@ window.GlassPick = (() => {
       year: 'Enter the 4-digit year, like 2019.',
       make: 'Enter the make, like Toyota.',
       model: 'Enter the model, like Camry.',
-      city: 'Enter the city where the car is.',
+      city: 'Tap or type the city or area where the car is.',
       glass: 'Pick the glass you need, or “Not sure”.',
       email: 'Check the email address, or leave it blank.',
       vin: 'A VIN has 17 letters and numbers, never I, O or Q. Check it, or leave it blank.',
@@ -247,7 +247,7 @@ window.GlassPick = (() => {
       year: 'Escriba el año con 4 números, como 2019.',
       make: 'Escriba la marca, como Toyota.',
       model: 'Escriba el modelo, como Camry.',
-      city: 'Escriba la ciudad donde está el carro.',
+      city: 'Toque o escriba la ciudad o el área donde está el carro.',
       glass: 'Escoja el vidrio que necesita, o “No estoy seguro”.',
       email: 'Revise el correo, o déjelo en blanco.',
       vin: 'El VIN tiene 17 letras y números, nunca I, O ni Q. Revíselo, o déjelo en blanco.',
@@ -305,6 +305,16 @@ window.GlassPick = (() => {
   });
   form.querySelectorAll('input[name="glass"]').forEach(c => c.addEventListener('change', () => { if (showing('glass')) check('glass'); }));
 
+  /* where the car is: a tap fills the box, typing lights up the matching button */
+  const areas = [...form.querySelectorAll('[data-area]')];
+  const showArea = () => { const v = el('city').value.trim().toLowerCase(); areas.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.area.toLowerCase() === v))); };
+  areas.forEach(b => b.addEventListener('click', () => {
+    el('city').value = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.area;
+    el('city').dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+  el('city').addEventListener('input', showArea);
+  addEventListener('pageshow', showArea);
+
   // capitals for the customer, spaces and dashes removed
   el('vin').removeAttribute('maxlength');
   el('vin').addEventListener('input', () => {
@@ -324,7 +334,7 @@ window.GlassPick = (() => {
     }
     const val = n => el(n).value.trim();
     const templateParams = {
-      name: val('name'), email: val('email'), phone: val('phone'), city: val('city'),
+      name: val('name'), email: val('email'), phone: val('phone'), city: val('city') + ' (where the car is)',
       year: val('year'), make: val('make'), model: val('model'), vin: val('vin'),
       glass: glass().join(', '),
       message: (lang === 'es' ? '[Prefers Spanish] ' : '') + val('message'),

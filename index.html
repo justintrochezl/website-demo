@@ -69,7 +69,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-template.css?v=2026-12-23f" />
+    <link rel="stylesheet" href="style-template.css?v=2026-12-26a" />
 </head>
 
 <body>
@@ -362,7 +362,21 @@
         <label class="field"><span data-es="Marca">Make</span><input name="make" type="text" required><em class="field-error" id="err-make"></em></label>
         <label class="field"><span data-es="Modelo">Model</span><input name="model" type="text" required><em class="field-error" id="err-model"></em></label>
       </div>
-      <label class="field"><span data-es="Ciudad">City</span><input name="city" type="text" autocomplete="address-level2" required><em class="field-error" id="err-city"></em></label>
+      <fieldset class="car-area" aria-describedby="area-help">
+        <legend data-es="¿Dónde está el carro ahora?">Where is the car right now?</legend>
+        <p id="area-help" data-es="Solo la ciudad o el área, sin dirección. Así le damos un precio exacto.">Just the city or area, no address needed. It lets us give you an accurate price.</p>
+        <div class="area-list">
+          <button type="button" data-area="Dallas" aria-pressed="false">Dallas</button>
+          <button type="button" data-area="Fort Worth" aria-pressed="false">Fort Worth</button>
+          <button type="button" data-area="Garland" aria-pressed="false">Garland</button>
+          <button type="button" data-area="Arlington" aria-pressed="false">Arlington</button>
+          <button type="button" data-area="Irving" aria-pressed="false">Irving</button>
+          <button type="button" data-area="Plano" aria-pressed="false">Plano</button>
+          <button type="button" data-area="Mesquite" aria-pressed="false">Mesquite</button>
+          <button type="button" data-area="Waxahachie" aria-pressed="false">Waxahachie</button>
+        </div>
+        <label class="field"><span data-es="O escriba la ciudad o el área">Or type the city or area</span><input name="city" type="text" autocomplete="off" maxlength="60" required><em class="field-error" id="err-city"></em></label>
+      </fieldset>
 
       <fieldset class="glass-selection" aria-describedby="err-glass">
         <legend data-es="¿Qué vidrio necesita?">Which glass do you need?</legend>
@@ -481,6 +495,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
 <script src="glass.js?v=2026-12-23g" defer></script>
-<script src="script.js?v=2026-12-23f" defer></script>
+<script src="script.js?v=2026-12-26a" defer></script>
 </body>
 </html>
