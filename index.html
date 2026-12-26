@@ -69,7 +69,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-template.css?v=2026-12-26a" />
+    <link rel="stylesheet" href="style-template.css?v=2026-12-26b" />
 </head>
 
 <body>
@@ -362,6 +362,9 @@
         <label class="field"><span data-es="Marca">Make</span><input name="make" type="text" required><em class="field-error" id="err-make"></em></label>
         <label class="field"><span data-es="Modelo">Model</span><input name="model" type="text" required><em class="field-error" id="err-model"></em></label>
       </div>
+      <div class="vin-needed" id="vinNeeded" hidden>
+        <p id="vin-help" data-es="Los carros 2020 y más nuevos necesitan el VIN para pedir el vidrio correcto. Está en el tablero del lado del conductor (se ve por el parabrisas), en la puerta del conductor o en su tarjeta de seguro.">Cars from 2020 and newer need the VIN so we get the right glass. Look on the driver’s side dashboard through the windshield, inside the driver’s door, or on your insurance card.</p>
+      </div>
       <fieldset class="car-area" aria-describedby="area-help">
         <legend data-es="¿Dónde está el carro ahora?">Where is the car right now?</legend>
         <p id="area-help" data-es="Solo la ciudad o el área, sin dirección. Así le damos un precio exacto.">Just the city or area, no address needed. It lets us give you an accurate price.</p>
@@ -391,7 +394,7 @@
       </fieldset>
 
       <details class="more" id="moreDetails">
-        <summary data-es="Agregar correo, VIN o notas (opcional)">Add email, VIN or notes (optional)</summary>
+        <summary id="moreLabel" data-es="Agregar correo, VIN o notas (opcional)">Add email, VIN or notes (optional)</summary>
         <div class="more-fields">
           <label class="field"><span data-es="Correo electrónico">Email</span><input name="email" type="email" autocomplete="email"><em class="field-error" id="err-email"></em></label>
           <label class="field"><span data-es="VIN">VIN</span><input name="vin" type="text" id="vin" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false"><em class="field-error" id="err-vin"></em></label>
@@ -495,6 +498,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
 <script src="glass.js?v=2026-12-23g" defer></script>
-<script src="script.js?v=2026-12-26a" defer></script>
+<script src="script.js?v=2026-12-26b" defer></script>
 </body>
 </html>

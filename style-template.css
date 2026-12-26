@@ -1100,3 +1100,8 @@ p, blockquote { text-wrap: pretty; }
 .area-list button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @media (hover: hover) { .area-list button:hover { border-color: var(--gold); } }
 @media (prefers-reduced-motion: reduce) { .area-list button { transition: none; } }
+
+/* ---------- VIN, asked for on 2020 and newer ---------- */
+.vin-needed { display: grid; gap: 8px; }
+.vin-needed[hidden] { display: none; }
+.vin-needed p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }

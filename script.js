@@ -238,6 +238,8 @@ window.GlassPick = (() => {
       glass: 'Pick the glass you need, or “Not sure”.',
       email: 'Check the email address, or leave it blank.',
       vin: 'A VIN has 17 letters and numbers, never I, O or Q. Check it, or leave it blank.',
+      vinNeeded: 'Enter the 17-character VIN. We need it for 2020 and newer cars.',
+      vinCheck: 'Check the VIN. It has 17 letters and numbers, never I, O or Q.',
       sending: 'Sending…',
       failed: 'Sorry, your request didn’t go through. Your answers are still here. Try again, or call or text (469) 920-1197.',
     },
@@ -251,6 +253,8 @@ window.GlassPick = (() => {
       glass: 'Escoja el vidrio que necesita, o “No estoy seguro”.',
       email: 'Revise el correo, o déjelo en blanco.',
       vin: 'El VIN tiene 17 letras y números, nunca I, O ni Q. Revíselo, o déjelo en blanco.',
+      vinNeeded: 'Escriba el VIN de 17 letras y números. Lo necesitamos para carros 2020 y más nuevos.',
+      vinCheck: 'Revise el VIN. Tiene 17 letras y números, nunca I, O ni Q.',
       sending: 'Enviando…',
       failed: 'Lo sentimos, no se pudo enviar. Sus respuestas siguen aquí. Intente otra vez, o llame o mande texto al (469) 920-1197.',
     },
@@ -267,7 +271,7 @@ window.GlassPick = (() => {
     langBtn.textContent = next === 'es' ? 'View in English' : 'Ver en español';
     langBtn.lang = next === 'es' ? 'en' : 'es';
     // refresh any error already on screen
-    form.querySelectorAll('.field-error').forEach(e => { if (e.textContent) e.textContent = TEXT[lang][e.id.slice(4)]; });
+    form.querySelectorAll('.field-error').forEach(e => { if (e.textContent) e.textContent = errorFor(e.id.slice(4)); });
     msg.textContent = '';
   }
   langBtn.addEventListener('click', () => setLang(lang === 'en' ? 'es' : 'en'));
@@ -278,20 +282,22 @@ window.GlassPick = (() => {
   const filled = n => el(n).value.trim() !== '';
   const glass = () => [...form.querySelectorAll('input[name="glass"]:checked')].map(c => c.value);
   const digits = () => el('phone').value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  const needsVin = () => /^20[2-9]\d$/.test(el('year').value.trim());   // 2020 and newer
+  const errorFor = n => TEXT[lang][n === 'vin' && needsVin() ? (filled('vin') ? 'vinCheck' : 'vinNeeded') : n];
   const OK = {
     name: () => filled('name'),
     phone: () => digits().length === 10,
     year: () => /^(19|20)\d\d$/.test(el('year').value.trim()),
     make: () => filled('make'),
     model: () => filled('model'),
+    vin: () => (needsVin() || filled('vin')) ? /^[A-HJ-NPR-Z0-9]{17}$/.test(el('vin').value) : true,
     city: () => filled('city'),
     glass: () => glass().length > 0,
     email: () => !filled('email') || el('email').validity.valid,
-    vin: () => !filled('vin') || /^[A-HJ-NPR-Z0-9]{17}$/.test(el('vin').value),
   };
   function check(n) {
     const good = OK[n]();
-    document.getElementById('err-' + n).textContent = good ? '' : TEXT[lang][n];
+    document.getElementById('err-' + n).textContent = good ? '' : errorFor(n);
     if (n !== 'glass') {
       el(n).setAttribute('aria-invalid', String(!good));
       if (good) el(n).removeAttribute('aria-describedby'); else el(n).setAttribute('aria-describedby', 'err-' + n);
@@ -304,6 +310,25 @@ window.GlassPick = (() => {
     el(n).addEventListener('input', () => { if (showing(n)) check(n); });
   });
   form.querySelectorAll('input[name="glass"]').forEach(c => c.addEventListener('change', () => { if (showing('glass')) check('glass'); }));
+
+  /* 2020 and newer: the VIN box moves out of the optional part and has to be filled in */
+  const vinField = el('vin').closest('.field'), vinHome = vinField.nextElementSibling, vinBox = document.getElementById('vinNeeded'), moreLabel = document.getElementById('moreLabel');
+  const LABEL = { en: ['Add email, VIN or notes (optional)', 'Add email or notes (optional)'], es: ['Agregar correo, VIN o notas (opcional)', 'Agregar correo o notas (opcional)'] };
+  function placeVin() {
+    const need = needsVin();
+    if (need === !vinBox.hidden) return;
+    vinBox.hidden = !need;
+    if (need) vinBox.prepend(vinField); else vinHome.before(vinField);
+    el('vin').required = need;
+    document.getElementById('err-vin').textContent = '';
+    ['aria-invalid', 'aria-describedby'].forEach(a => el('vin').removeAttribute(a));
+    if (need) el('vin').setAttribute('aria-describedby', 'vin-help');
+    else if (filled('vin')) more.open = true;
+    ['en', 'es'].forEach(l => { moreLabel.dataset[l] = LABEL[l][+need]; });
+    moreLabel.textContent = moreLabel.dataset[lang];
+  }
+  el('year').addEventListener('input', placeVin);
+  addEventListener('pageshow', placeVin);
 
   /* where the car is: a tap fills the box, typing lights up the matching button */
   const areas = [...form.querySelectorAll('[data-area]')];
@@ -328,7 +353,7 @@ window.GlassPick = (() => {
     msg.textContent = '';
     const bad = Object.keys(OK).filter(n => !check(n));
     if (bad.length) {
-      if (bad.includes('email') || bad.includes('vin')) more.open = true;
+      if (bad.includes('email') || (bad.includes('vin') && !needsVin())) more.open = true;
       (bad[0] === 'glass' ? form.querySelector('input[name="glass"]') : el(bad[0])).focus();
       return;
     }
